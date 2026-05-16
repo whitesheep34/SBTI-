@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SBTI解锁工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 35px 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        .title {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .tip-text {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+        .digit-input {
+            width: 48px;
+            height: 52px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+        .digit-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+        .digit-input::-webkit-inner-spin-button,
+        .digit-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .btn {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .result-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .result-input {
+            width: 48px;
+            height: 52px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            outline: none;
+            background: #f0f4ff;
+            color: #667eea;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">SBTI解锁工具</h1>
+
+        <!-- 顶部：工具使用密码6位输入框 -->
+        <p class="tip-text">请输入工具使用密码</p>
+        <div class="input-group" id="pwdInputGroup">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+        </div>
+
+        <!-- 中间：设备码6位输入框 -->
+        <p class="tip-text">请输入设备码</p>
+        <div class="input-group" id="devInputGroup">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+            <input type="number" class="digit-input" maxlength="1">
+        </div>
+
+        <!-- 验证按钮 -->
+        <button class="btn" id="verifyBtn">验证并获取密钥</button>
+
+        <!-- 底部：生成密钥展示框 -->
+        <p class="tip-text">生成解锁密钥</p>
+        <div class="result-group" id="resultGroup">
+            <input type="text" class="result-input" readonly>
+            <input type="text" class="result-input" readonly>
+            <input type="text" class="result-input" readonly>
+            <input type="text" class="result-input" readonly>
+            <input type="text" class="result-input" readonly>
+            <input type="text" class="result-input" readonly>
+        </div>
+    </div>
+
+    <script>
+        // 内置100组工具使用密码
+        const passList = [
+            "537942","081645","296837","475013","609258","813496","724105","958671","362089","147530",
+            "603482","875921","139864","256703","498612","710359","964127","302845","598761","124096",
+            "837504","219638","456970","781253","340187","672415","095286","524793","409675","168342",
+            "792531","614089","387062","950613","246758","831920","573416","108279","625804","390157",
+            "466238","741590","907385","253896","619423","084752","352967","128530","769814","435092",
+            "801475","296031","547628","190863","785142","632970","418369","057284","946157","203496",
+            "671503","824769","395084","567312","409158","782061","143976","650248","819305","534672",
+            "098145","267913","680527","743809","156428","924031","317695","578246","092153","436587",
+            "791204","268975","530468","819247","654319","382506","197840","625073","813962","056478",
+            "471592","736804","209651","583476","094125","678493","143098","502316","754269","931084"
+        ];
+        // 每位加数规则 +5 +2 +0 +4 +1 +2
+        const addRule = [5,2,0,4,1,2];
+
+        // 获取元素
+        const pwdInputs = document.querySelectorAll("#pwdInputGroup .digit-input");
+        const devInputs = document.querySelectorAll("#devInputGroup .digit-input");
+        const resultInputs = document.querySelectorAll(".result-input");
+        const verifyBtn = document.getElementById("verifyBtn");
+
+        // 输入自动切换
+        function bindInputSwitch(inputArr){
+            inputArr.forEach((box,idx)=>{
+                box.addEventListener("input",e=>{
+                    e.target.value = e.target.value.slice(-1);
+                    if(e.target.value && idx < inputArr.length-1){
+                        inputArr[idx+1].focus();
+                    }
+                })
+            })
+        }
+        bindInputSwitch(pwdInputs);
+        bindInputSwitch(devInputs);
+
+        // 拼接6位数字
+        function joinNum(inputList){
+            let str = "";
+            inputList.forEach(i=>str += i.value);
+            return str;
+        }
+
+        // 清空结果
+        function clearResult(){
+            resultInputs.forEach(i=>i.value="");
+        }
+
+        // 验证逻辑
+        verifyBtn.addEventListener("click",()=>{
+            let inputPwd = joinNum(pwdInputs);
+            let inputDev = joinNum(devInputs);
+            clearResult();
+
+            // 判断密码是否正确
+            if(!passList.includes(inputPwd)){
+                alert("请输入正确工具使用密码");
+                return;
+            }
+            if(inputDev.length!==6){
+                alert("请输入完整6位设备码");
+                return;
+            }
+
+            // 计算密钥 逐位相加取个位
+            let resArr = [];
+            for(let i=0;i<6;i++){
+                let num = parseInt(inputDev[i]);
+                let sum = num + addRule[i];
+                resArr.push(sum % 10);
+            }
+            // 填入结果
+            resArr.forEach((val,idx)=>{
+                resultInputs[idx].value = val;
+            })
+        })
+    </script>
+</body>
+</html>
